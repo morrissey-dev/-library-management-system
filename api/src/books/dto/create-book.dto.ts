@@ -9,6 +9,16 @@ export class CreateBookDto {
   @IsNotEmpty()
   author: string;
   
+  @IsString()
+  @IsNotEmpty()
+  isbn: string;
+
+
+
+  @IsInt()
+  @Min(0)
+  totalCopies: number;
+
   @IsInt()
   @Min(1)   
   genreId: number;

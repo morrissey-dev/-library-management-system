@@ -11,23 +11,37 @@ export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
-  constructor() {
-    const connectionUrl = new URL(process.env.DATABASE_URL!);
-    connectionUrl.searchParams.delete("sslmode");
+ constructor() {
+  const databaseUrl = process.env.DATABASE_URL;
 
-    const adapter = new PrismaPg({
-      connectionString: connectionUrl.toString(),
-      ssl: {
-        ca: readFileSync(
-         join(process.cwd(), "certs", "supabase-ca.crt"),
-          "utf8",
-        ),
-        rejectUnauthorized: true,
-      },
-    });
-
-    super({ adapter });
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL is not configured.');
   }
+
+  const connectionUrl = new URL(databaseUrl);
+
+  if (connectionUrl.protocol !== 'postgresql:') {
+    throw new Error('DATABASE_URL must use PostgreSQL.');
+  }
+
+  connectionUrl.searchParams.delete('sslmode');
+
+  const certificatePath = join(
+    process.cwd(),
+    'certs',
+    'supabase-ca.crt',
+  );
+
+  const adapter = new PrismaPg({
+    connectionString: connectionUrl.toString(),
+    ssl: {
+      ca: readFileSync(certificatePath, 'utf8'),
+      rejectUnauthorized: true,
+    },
+  });
+
+  super({ adapter });
+}
 
   async onModuleInit() {
     await this.$connect();

@@ -86,32 +86,34 @@ async function main() {
   const existingBooks = await prisma.book.count();
 
   if (existingBooks === 0) {
-    const books = [
-      { title: "Things Fall Apart", author: "Chinua Achebe", genre: "Fiction" },
-      { title: "The River Between", author: "Ngugi wa Thiong'o", genre: "Fiction" },
-      { title: "Purple Hibiscus", author: "Chimamanda Ngozi Adichie", genre: "Fiction" },
-      { title: "The Old Man and the Sea", author: "Ernest Hemingway", genre: "Fiction" },
+       const books = [
+      { title: "Things Fall Apart", author: "Chinua Achebe", genre: "Fiction", isbn: "9780000000019" },
+      { title: "The River Between", author: "Ngugi wa Thiong'o", genre: "Fiction", isbn: "9780000000026" },
+      { title: "Purple Hibiscus", author: "Chimamanda Ngozi Adichie", genre: "Fiction", isbn: "9780000000033" },
+      { title: "The Old Man and the Sea", author: "Ernest Hemingway", genre: "Fiction", isbn: "9780000000040" },
 
-      { title: "A Brief History of Time", author: "Stephen Hawking", genre: "Science" },
-      { title: "The Selfish Gene", author: "Richard Dawkins", genre: "Science" },
-      { title: "Cosmos", author: "Carl Sagan", genre: "Science" },
-      { title: "The Origin of Species", author: "Charles Darwin", genre: "Science" },
+      { title: "A Brief History of Time", author: "Stephen Hawking", genre: "Science", isbn: "9780000000057" },
+      { title: "The Selfish Gene", author: "Richard Dawkins", genre: "Science", isbn: "9780000000064" },
+      { title: "Cosmos", author: "Carl Sagan", genre: "Science", isbn: "9780000000071" },
+      { title: "The Origin of Species", author: "Charles Darwin", genre: "Science", isbn: "9780000000088" },
 
-      { title: "The Wretched of the Earth", author: "Frantz Fanon", genre: "History" },
-      { title: "Long Walk to Freedom", author: "Nelson Mandela", genre: "History" },
-      { title: "A People's History of the United States", author: "Howard Zinn", genre: "History" },
-      { title: "The Making of Modern Africa", author: "Various Authors", genre: "History" },
+      { title: "The Wretched of the Earth", author: "Frantz Fanon", genre: "History", isbn: "9780000000095" },
+      { title: "Long Walk to Freedom", author: "Nelson Mandela", genre: "History", isbn: "9780000000101" },
+      { title: "A People's History of the United States", author: "Howard Zinn", genre: "History", isbn: "9780000000118" },
+      { title: "The Making of Modern Africa", author: "Various Authors", genre: "History", isbn: "9780000000125" },
 
-      { title: "Clean Code", author: "Robert C. Martin", genre: "Technology" },
-      { title: "The Pragmatic Programmer", author: "Andrew Hunt and David Thomas", genre: "Technology" },
-      { title: "Introduction to Algorithms", author: "Thomas H. Cormen", genre: "Technology" },
-      { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", genre: "Technology" },
+      { title: "Clean Code", author: "Robert C. Martin", genre: "Technology", isbn: "9780000000132" },
+      { title: "The Pragmatic Programmer", author: "Andrew Hunt and David Thomas", genre: "Technology", isbn: "9780000000149" },
+      { title: "Introduction to Algorithms", author: "Thomas H. Cormen", genre: "Technology", isbn: "9780000000156" },
+      { title: "Designing Data-Intensive Applications", author: "Martin Kleppmann", genre: "Technology", isbn: "9780000000163" },
     ];
 
     await prisma.book.createMany({
       data: books.map((book) => ({
         title: book.title,
         author: book.author,
+        isbn: book.isbn,
+        totalCopies: 1,
         genreId: genreIds[book.genre],
       })),
     });

@@ -32,6 +32,8 @@ model Book {
   id        Int      @id @default(autoincrement())
   title     String
   author    String
+  isbn      String   @unique
+  totalCopies Int    @default(1)
   genreId   Int
   genre     Genre    @relation(fields: [genreId], references: [id])
   createdAt DateTime @default(now())
