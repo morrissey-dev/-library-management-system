@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -14,12 +13,13 @@ enum Role {
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
   passwordHash String?
-  role      Role     @default(PATRON)
-  createdAt DateTime @default(now())
+  role         Role        @default(PATRON)
+  createdAt    DateTime    @default(now())
+  borrowings   Borrowing[]
 }
 
 model Genre {
@@ -29,12 +29,35 @@ model Genre {
 }
 
 model Book {
-  id        Int      @id @default(autoincrement())
-  title     String
-  author    String
-  isbn      String   @unique
-  totalCopies Int    @default(1)
-  genreId   Int
-  genre     Genre    @relation(fields: [genreId], references: [id])
-  createdAt DateTime @default(now())
+  id          Int         @id @default(autoincrement())
+  title       String
+  author      String
+  isbn        String      @unique
+  totalCopies Int         @default(1)
+  genreId     Int
+  genre       Genre       @relation(fields: [genreId], references: [id])
+  createdAt   DateTime    @default(now())
+  borrowings  Borrowing[]
+}
+
+enum BorrowingStatus {
+  ACTIVE
+  RETURNED
+}
+
+model Borrowing {
+  id         Int             @id @default(autoincrement())
+  userId     Int
+  bookId     Int
+  borrowedAt DateTime        @default(now())
+  dueDate    DateTime
+  returnedAt DateTime?
+  status     BorrowingStatus @default(ACTIVE)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status, dueDate])
 }

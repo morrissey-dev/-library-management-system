@@ -10,6 +10,8 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { BooksModule } from './books/books.module.js';
 import { GenresModule } from './genres/genres.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { BorrowingsModule } from './borrowings/borrowings.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 import { validateEnvironment } from './config/env.validation.js';
 
@@ -33,6 +35,8 @@ export const { ObserveModule, ObserveInstrument } =
     BooksModule,
     GenresModule,
     AuthModule,
+    BorrowingsModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

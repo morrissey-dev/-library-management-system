@@ -1,0 +1,25 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and builds
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+# Database certificates
+api/certs/
+
+# Temporary development files
+api/update-book-12.ts
+api/prisma/schema.before-borrowing.prisma
+
+# Logs and operating system files
+*.log
+.DS_Store
+Thumbs.db
