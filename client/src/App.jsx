@@ -6,10 +6,13 @@ import Register from './pages/Register.jsx'
 import PatronDashboard from './pages/PatronDashboard.jsx'
 import LibrarianDashboard from './pages/LibrarianDashboard.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import { useAuth } from './context/AuthContext.jsx'
+import ReadingList from './pages/ReadingList.jsx'
+import SpaceBooking from './pages/SpaceBooking.jsx'
 import './App.css'
 
 function App() {
-  const user = JSON.parse(localStorage.getItem('user') || 'null')
+  const { user, loading, logout } = useAuth()
 
   return (
     <>
@@ -20,27 +23,39 @@ function App() {
 
         <div>
           <Link to="/">Catalog</Link>
+          <Link to="/reading-list">My Reading List</Link>
 
-          {user ? (
-            <>
-              <Link to={user.role === 'LIBRARIAN' ? '/librarian' : '/dashboard'}>
-                Dashboard
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link to="/login">Login</Link>
-              <Link to="/register">Register</Link>
-            </>
+          {!loading && (
+            user ? (
+              <>
+                <Link to={
+                  user.role === 'LIBRARIAN'
+                    ? '/librarian'
+                    : '/dashboard'
+                }>
+                  Dashboard
+                </Link>
+
+                <button onClick={logout}>Sign Out</button>
+              </>
+            ) : (
+              <>
+                <Link to="/login">Login</Link>
+                <Link to="/register">Register</Link>
+                <Link to="/space-booking">Book a Space</Link>
+              </>
+            )
           )}
         </div>
       </nav>
 
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/reading-list" element={<ReadingList />} />
         <Route path="/books/:id" element={<BookDetail />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/space-booking" element={<SpaceBooking />} />
 
         <Route
           path="/dashboard"

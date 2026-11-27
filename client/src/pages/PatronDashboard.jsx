@@ -1,30 +1,27 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
-
-const API = import.meta.env.VITE_API_URL
+import { Link } from 'react-router-dom'
+import api from '../api.js'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function PatronDashboard() {
-  const navigate = useNavigate()
   const [borrowings, setBorrowings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
 
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
-
-  const headers = {
-    Authorization: `Bearer ${localStorage.getItem('access_token')}`,
-  }
+  const { user, logout } = useAuth()
 
   async function fetchBorrowings() {
     try {
       setLoading(true)
-      const response = await axios.get(`${API}/borrowings/my`, { headers })
+      const response = await api.get('/borrowings/my')
       setBorrowings(response.data)
       setError('')
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to load borrowing history.')
+      setError(
+        err.response?.data?.message ||
+        'Unable to load borrowing history.'
+      )
     } finally {
       setLoading(false)
     }
@@ -36,22 +33,24 @@ function PatronDashboard() {
 
   async function returnBook(id) {
     try {
-      await axios.patch(`${API}/borrowings/${id}/return`, {}, { headers })
+      await api.patch(`/borrowings/${id}/return`)
       setMessage('Book returned successfully.')
       await fetchBorrowings()
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to return this book.')
+      setError(
+        err.response?.data?.message ||
+        'Unable to return this book.'
+      )
     }
   }
 
-  function logout() {
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('user')
-    navigate('/login')
-  }
+  const active = borrowings.filter(
+    item => item.status === 'ACTIVE'
+  )
 
-  const active = borrowings.filter(item => item.status === 'ACTIVE')
-  const returned = borrowings.filter(item => item.status === 'RETURNED')
+  const returned = borrowings.filter(
+    item => item.status === 'RETURNED'
+  )
 
   return (
     <main className="dashboard-page">
@@ -59,7 +58,7 @@ function PatronDashboard() {
         <div>
           <p className="dashboard-eyebrow">PATRON PORTAL</p>
           <h1>My Library Dashboard</h1>
-          <p>Welcome, {user.name || 'Reader'}.</p>
+          <p>Welcome, {user?.name || 'Reader'}.</p>
         </div>
 
         <div className="dashboard-actions">
@@ -73,18 +72,25 @@ function PatronDashboard() {
           <span>Active Borrowings</span>
           <strong>{active.length}</strong>
         </article>
+
         <article className="stat-card">
           <span>Returned Books</span>
           <strong>{returned.length}</strong>
         </article>
+
         <article className="stat-card">
           <span>Total Borrowing Records</span>
           <strong>{borrowings.length}</strong>
         </article>
       </section>
 
-      {message && <p className="success-message">{message}</p>}
-      {error && <p className="error-message" role="alert">{error}</p>}
+      {message && (
+        <p className="success-message">{message}</p>
+      )}
+
+      {error && (
+        <p className="error-message" role="alert">{error}</p>
+      )}
 
       <section className="dashboard-section">
         <h2>My Borrowing History</h2>
@@ -113,13 +119,21 @@ function PatronDashboard() {
                       {item.book?.title}
                       <small>{item.book?.author}</small>
                     </td>
-                    <td>{new Date(item.borrowedAt).toLocaleDateString()}</td>
-                    <td>{new Date(item.dueDate).toLocaleDateString()}</td>
+
+                    <td>
+                      {new Date(item.borrowedAt).toLocaleDateString()}
+                    </td>
+
+                    <td>
+                      {new Date(item.dueDate).toLocaleDateString()}
+                    </td>
+
                     <td>
                       <span className={`status ${item.status.toLowerCase()}`}>
                         {item.status}
                       </span>
                     </td>
+
                     <td>
                       {item.status === 'ACTIVE' ? (
                         <button onClick={() => returnBook(item.id)}>

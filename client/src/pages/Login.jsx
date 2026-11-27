@@ -1,9 +1,11 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function Login() {
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -16,25 +18,13 @@ function Login() {
     setLoading(true)
 
     try {
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
-        { email, password },
-      )
-
-      localStorage.setItem(
-        'access_token',
-        response.data.access_token,
-      )
-
-      localStorage.setItem(
-        'user',
-        JSON.stringify(response.data.user),
-      )
+      const loggedInUser = await login(email, password)
 
       navigate(
-        response.data.user.role === 'LIBRARIAN'
+        loggedInUser.role === 'LIBRARIAN'
           ? '/librarian'
           : '/dashboard',
+        { replace: true },
       )
     } catch (err) {
       setError(
@@ -53,16 +43,18 @@ function Login() {
         <p>Sign in to your library account.</p>
 
         <form onSubmit={handleSubmit}>
-          <label>Email Address</label>
+          <label htmlFor="email">Email Address</label>
           <input
+            id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="password">Password</label>
           <input
+            id="password"
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

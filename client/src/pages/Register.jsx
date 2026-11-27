@@ -1,9 +1,11 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function Register() {
   const navigate = useNavigate()
+  const { register } = useAuth()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -17,10 +19,7 @@ function Register() {
     setLoading(true)
 
     try {
-      await axios.post(
-        `${import.meta.env.VITE_API_URL}/auth/register`,
-        { name, email, password },
-      )
+      await register(name, email, password)
 
       navigate('/login', {
         state: { registered: true },
@@ -42,23 +41,26 @@ function Register() {
         <p>Join our library community.</p>
 
         <form onSubmit={handleSubmit}>
-          <label>Full Name</label>
+          <label htmlFor="name">Full Name</label>
           <input
+            id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
 
-          <label>Email Address</label>
+          <label htmlFor="email">Email Address</label>
           <input
+            id="email"
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
 
-          <label>Password</label>
+          <label htmlFor="password">Password</label>
           <input
+            id="password"
             type="password"
             minLength={8}
             value={password}

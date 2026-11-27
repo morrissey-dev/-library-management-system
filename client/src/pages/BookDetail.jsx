@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from 'react'
 import axios from 'axios'
 import { Link, useParams } from 'react-router-dom'
+import { useReadingList } from '../context/ReadingListContext.jsx'
 
 function BookDetail() {
   const { id } = useParams()
@@ -10,6 +10,8 @@ function BookDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [imageError, setImageError] = useState(false)
+
+  const { addBook, readingList } = useReadingList()
 
   useEffect(() => {
     let isMounted = true
@@ -74,15 +76,17 @@ function BookDetail() {
     )
   }
 
+  const isInReadingList = readingList.some(
+    (item) => String(item.id) === String(book.id)
+  )
+
   return (
     <main className="book-detail-page">
-
       <Link className="back-link" to="/">
         ← Back to catalog
       </Link>
 
       <section className="book-detail-layout">
-
         <div className="detail-cover">
           {!imageError ? (
             <img
@@ -100,7 +104,6 @@ function BookDetail() {
         </div>
 
         <div className="detail-information">
-
           <span className="detail-category">
             {book.genre?.name || 'General'}
           </span>
@@ -116,7 +119,6 @@ function BookDetail() {
           <h2>Book Information</h2>
 
           <div className="detail-metadata">
-
             <div>
               <span>Title</span>
               <strong>{book.title}</strong>
@@ -143,15 +145,20 @@ function BookDetail() {
               <span>Total Copies</span>
               <strong>{book.totalCopies}</strong>
             </div>
-
           </div>
+
+          <button
+            type="button"
+            onClick={() => addBook(book)}
+            disabled={isInReadingList}
+          >
+            {isInReadingList ? 'Already Added' : 'Add to Reading List'}
+          </button>
 
           <Link className="detail-back-button" to="/">
             Explore More Books
           </Link>
-
         </div>
-
       </section>
     </main>
   )
