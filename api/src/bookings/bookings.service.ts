@@ -1,9 +1,9 @@
-
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateBookingDto } from './dto/create-booking.dto.js';
@@ -14,7 +14,9 @@ export class BookingsService {
 
   async create(userId: number, dto: CreateBookingDto) {
     if (dto.startTime >= dto.endTime) {
-      throw new BadRequestException('End time must be after start time');
+      throw new BadRequestException(
+        'End time must be after the start time',
+      );
     }
 
     const bookingDate = new Date(`${dto.date}T00:00:00.000Z`);
@@ -73,8 +75,6 @@ export class BookingsService {
         throw error;
       }
 
-      // PostgreSQL serialization conflict: another booking may
-      // have been created concurrently for the same time slot.
       if (
         typeof error === 'object' &&
         error !== null &&
@@ -102,11 +102,43 @@ export class BookingsService {
     return this.prisma.booking.findMany({
       include: {
         user: {
-          select: { id: true, name: true, email: true },
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
         },
         space: true,
       },
       orderBy: [{ date: 'desc' }, { startTime: 'asc' }],
+    });
+  }
+
+  async cancel(userId: number, bookingId: number) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (booking.userId !== userId) {
+      throw new ForbiddenException(
+        'You can only cancel your own bookings',
+      );
+    }
+
+    if (booking.status === 'CANCELLED') {
+      throw new BadRequestException(
+        'This booking has already been cancelled',
+      );
+    }
+
+    return this.prisma.booking.update({
+      where: { id: bookingId },
+      data: { status: 'CANCELLED' },
+      include: { space: true },
     });
   }
 
