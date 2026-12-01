@@ -1,7 +1,9 @@
-
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import api from '../api'
+import api from '../api.js'
+
+function formatDate(value) {
+  return new Date(value).toLocaleDateString()
+}
 
 function MyBookings() {
   const [bookings, setBookings] = useState([])
@@ -9,71 +11,61 @@ function MyBookings() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    let active = true
-
     async function loadBookings() {
       try {
         const response = await api.get('/bookings/my')
-
-        if (active) setBookings(response.data)
+        setBookings(response.data)
       } catch (err) {
-        if (active) {
-          setError(
-            err.response?.data?.message ||
-            'Unable to retrieve your bookings.',
-          )
-        }
+        setError(
+          err.response?.data?.message || 'Unable to load your bookings.',
+        )
       } finally {
-        if (active) setLoading(false)
+        setLoading(false)
       }
     }
 
     loadBookings()
-
-    return () => {
-      active = false
-    }
   }, [])
-
-  if (loading) return <main className="page-container">Loading bookings...</main>
 
   return (
     <main className="page-container">
-      <h1>My Space Bookings</h1>
+      <section className="page-header">
+        <h1>My Bookings</h1>
+        <p>View the library spaces you have booked.</p>
+      </section>
+
+      {loading && <p>Loading your bookings...</p>}
 
       {error && <p className="error-message">{error}</p>}
 
-      {bookings.length === 0 ? (
-        <section>
-          <p>You have no space bookings.</p>
-          <Link to="/book-space">Book a space</Link>
-        </section>
-      ) : (
-        <div className="dashboard-table-wrapper">
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Space</th>
-                <th>Date</th>
-                <th>Start</th>
-                <th>End</th>
-                <th>Status</th>
-              </tr>
-            </thead>
+      {!loading && !error && bookings.length === 0 && (
+        <p>You have not made any bookings yet.</p>
+      )}
 
-            <tbody>
-              {bookings.map(booking => (
-                <tr key={booking.id}>
-                  <td>{booking.space?.name}</td>
-                  <td>{new Date(booking.date).toLocaleDateString()}</td>
-                  <td>{booking.startTime}</td>
-                  <td>{booking.endTime}</td>
-                  <td>{booking.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      {!loading && bookings.length > 0 && (
+        <section className="bookings-list">
+          {bookings.map((booking) => (
+            <article className="booking-card" key={booking.id}>
+              <h2>{booking.space?.name || 'Library Space'}</h2>
+
+              <p>
+                <strong>Date:</strong> {formatDate(booking.date)}
+              </p>
+
+              <p>
+                <strong>Start:</strong> {booking.startTime}
+              </p>
+
+              <p>
+                <strong>End:</strong> {booking.endTime}
+              </p>
+
+              <p>
+                <strong>Status:</strong> {booking.status}
+              </p>
+            </article>
+          ))}
+        </section>
       )}
     </main>
   )
