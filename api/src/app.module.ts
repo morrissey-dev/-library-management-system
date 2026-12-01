@@ -14,7 +14,8 @@ import { BorrowingsModule } from './borrowings/borrowings.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 
 import { validateEnvironment } from './config/env.validation.js';
-
+import { BorrowRequestsModule } from './borrow-requests/borrow-requests.module.js';
+import { BookingsModule } from './bookings/bookings.module.js';
 export const { ObserveModule, ObserveInstrument } =
   createObserveModule();
 
@@ -37,6 +38,9 @@ export const { ObserveModule, ObserveInstrument } =
     AuthModule,
     BorrowingsModule,
     DashboardModule,
+    BookingsModule,
+    BorrowRequestsModule,
+    
   ],
   controllers: [AppController],
   providers: [AppService],

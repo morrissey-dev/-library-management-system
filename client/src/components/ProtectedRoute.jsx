@@ -1,29 +1,21 @@
-import { Navigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 
-function ProtectedRoute({ children, role }) {
-  const { user, loading } = useAuth()
+function ProtectedRoute({ allowedRoles }) {
+  const { user } = useAuth()
+  const location = useLocation()
 
-  if (loading) {
-    return <p>Checking authentication...</p>
-  }
-
+  // Redirect unauthenticated users to login.
   if (!user) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  if (role && user.role !== role) {
-    return (
-      <Navigate
-        to={user.role === 'LIBRARIAN'
-          ? '/librarian'
-          : '/dashboard'}
-        replace
-      />
-    )
+  // Redirect authenticated users who lack the required role.
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace />
   }
 
-  return children
+  return <Outlet />
 }
 
 export default ProtectedRoute

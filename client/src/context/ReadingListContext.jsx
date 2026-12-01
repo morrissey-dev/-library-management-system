@@ -5,7 +5,7 @@ import {
   useReducer,
 } from 'react'
 
-const ReadingListContext = createContext(null)
+export const ReadingListContext = createContext(null)
 
 const STORAGE_KEY = 'library_reading_list'
 

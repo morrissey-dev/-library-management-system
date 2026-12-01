@@ -1,13 +1,12 @@
-
 import {
   createContext,
-  useContext,
   useEffect,
   useReducer,
 } from 'react'
 import axios from 'axios'
+import { useAuth } from '../hooks/useAuth.js' 
 
-const AuthContext = createContext(null)
+export const AuthContext = createContext(null)
 
 const API_URL = import.meta.env.VITE_API_URL
 const TOKEN_KEY = 'access_token'
@@ -174,13 +173,4 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   )
 }
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-
-  if (!context) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-
-  return context
-}
+export { useAuth }

@@ -20,6 +20,8 @@ model User {
   role         Role        @default(PATRON)
   createdAt    DateTime    @default(now())
   borrowings   Borrowing[]
+  borrowRequests BorrowRequest[]
+  bookings       Booking[]
 }
 
 model Genre {
@@ -38,11 +40,26 @@ model Book {
   genre       Genre       @relation(fields: [genreId], references: [id])
   createdAt   DateTime    @default(now())
   borrowings  Borrowing[]
+  borrowRequests BorrowRequest[]
 }
 
 enum BorrowingStatus {
   ACTIVE
   RETURNED
+}
+
+enum BorrowStatus {
+  REQUESTED
+  APPROVED
+  BORROWED
+  RETURNED
+  OVERDUE
+  CANCELLED
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
 }
 
 model Borrowing {
@@ -60,4 +77,52 @@ model Borrowing {
   @@index([userId])
   @@index([bookId])
   @@index([status, dueDate])
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  userId      Int
+  bookId      Int
+  bookTitle   String
+  bookAuthor  String
+  status      BorrowStatus @default(REQUESTED)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime?
+  returnDate  DateTime?
+  fineAmount  Float        @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([bookId])
+  @@index([status])
+}
+
+model Space {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String?
+  capacity    Int       @default(1)
+  isActive    Boolean   @default(true)
+  bookings    Booking[]
+
+  @@index([isActive])
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  spaceId   Int
+  date      DateTime      @db.Date
+  startTime String
+  endTime   String
+  status    BookingStatus @default(CONFIRMED)
+  createdAt DateTime      @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  space Space @relation(fields: [spaceId], references: [id], onDelete: Restrict)
+
+  @@index([spaceId, date, status])
+  @@index([userId])
 }

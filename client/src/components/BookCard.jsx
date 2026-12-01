@@ -1,71 +1,19 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { useReadingList } from '../context/ReadingListContext.jsx'
-
-function BookCard({ book }) {
-  const [imageError, setImageError] = useState(false)
-  const { addBook, readingList } = useReadingList()
-
-  const isInReadingList = readingList.some(
-    (item) => String(item.id) === String(book.id)
-  )
-
-  const coverImage = `/images/books/${book.id}.jpg`
-
+function BookingCard({ booking }) {
   return (
-    <article className="book-card">
-      <div className="book-cover">
-        {!imageError ? (
-          <img
-            className="book-cover-image"
-            src={coverImage}
-            alt={`Cover of ${book.title}`}
-            onError={() => setImageError(true)}
-          />
-        ) : (
-          <div className="book-cover-placeholder">
-            <span className="cover-kicker">
-              LIBRARY COLLECTION
-            </span>
+    <article className="stat-card">
+      <h3>{booking.space?.name || 'Library Space'}</h3>
 
-            <div className="cover-decoration">
-              BOOK
-            </div>
+      <p>
+        Date: {new Date(booking.date).toLocaleDateString()}
+      </p>
 
-            <h2>{book.title}</h2>
+      <p>
+        Time: {booking.startTime} – {booking.endTime}
+      </p>
 
-            <span className="cover-genre">
-              {book.genre?.name || 'General'}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="book-card-content">
-        <h2>{book.title}</h2>
-
-        <p>By {book.author}</p>
-
-        {book.genre && (
-          <span className="genre-tag">
-            {book.genre.name}
-          </span>
-        )}
-
-        <Link to={`/books/${book.id}`}>
-          View Details
-        </Link>
-
-        <button
-          type="button"
-          onClick={() => addBook(book)}
-          disabled={isInReadingList}
-        >
-          {isInReadingList ? 'Already Added' : 'Add to Reading List'}
-        </button>
-      </div>
+      <p>Status: {booking.status}</p>
     </article>
   )
 }
 
-export default BookCard
+export default BookingCard

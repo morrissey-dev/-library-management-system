@@ -1,58 +1,132 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import api from '../api'
 
 function SpaceBooking() {
+  const [spaces, setSpaces] = useState([])
+  const [bookings, setBookings] = useState([])
   const [formData, setFormData] = useState({
-    space: '',
+    spaceId: '',
     date: '',
     startTime: '',
     endTime: '',
   })
 
+  const [loading, setLoading] = useState(true)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSpaces() {
+      try {
+        const [spaceResponse, bookingResponse] = await Promise.all([
+          api.get('/spaces'),
+          api.get('/bookings/my'),
+        ])
+
+        if (!active) return
+
+        setSpaces(spaceResponse.data)
+        setBookings(bookingResponse.data)
+      } catch (err) {
+        if (active) {
+          setError(
+            err.response?.data?.message ||
+            'Unable to load booking information.',
+          )
+        }
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadSpaces()
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   function handleChange(event) {
     const { name, value } = event.target
 
-    setFormData((previous) => ({
+    setFormData(previous => ({
       ...previous,
       [name]: value,
     }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+
+    setError('')
     setMessage('')
 
-    if (
-      formData.startTime >= formData.endTime
-    ) {
-      setMessage('End time must be later than start time.')
+    if (formData.startTime >= formData.endTime) {
+      setError('End time must be later than start time.')
       return
     }
 
-    console.log('Booking details:', formData)
+    try {
+      setSubmitting(true)
 
-    setMessage('Booking form submitted successfully.')
+      await api.post('/bookings', {
+        ...formData,
+        spaceId: Number(formData.spaceId),
+      })
+
+      const response = await api.get('/bookings/my')
+
+      setBookings(response.data)
+
+      setMessage('Your space booking was submitted successfully.')
+
+      setFormData({
+        spaceId: '',
+        date: '',
+        startTime: '',
+        endTime: '',
+      })
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        'Unable to submit your booking.',
+      )
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (loading) {
+    return <main className="page-container">Loading spaces...</main>
   }
 
   return (
     <main className="page-container">
       <h1>Book a Library Space</h1>
-      <p>Select a space and choose your preferred booking time.</p>
+      <p>Choose an available space and your preferred time.</p>
+
+      {error && <p className="error-message" role="alert">{error}</p>}
+      {message && <p className="success-message" role="status">{message}</p>}
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="space">Select Space</label>
+        <label htmlFor="spaceId">Library Space</label>
         <select
-          id="space"
-          name="space"
-          value={formData.space}
+          id="spaceId"
+          name="spaceId"
+          value={formData.spaceId}
           onChange={handleChange}
           required
         >
           <option value="">Choose a space</option>
-          <option value="Study Room A">Study Room A</option>
-          <option value="Study Room B">Study Room B</option>
-          <option value="Discussion Room">Discussion Room</option>
+
+          {spaces.map(space => (
+            <option key={space.id} value={space.id}>
+              {space.name}
+            </option>
+          ))}
         </select>
 
         <label htmlFor="date">Booking Date</label>
@@ -60,9 +134,9 @@ function SpaceBooking() {
           id="date"
           name="date"
           type="date"
+          min={new Date().toLocaleDateString('en-CA')}
           value={formData.date}
           onChange={handleChange}
-          min={new Date().toISOString().split('T')[0]}
           required
         />
 
@@ -86,10 +160,29 @@ function SpaceBooking() {
           required
         />
 
-        <button type="submit">Submit Booking</button>
+        <button type="submit" disabled={submitting || spaces.length === 0}>
+          {submitting ? 'Submitting...' : 'Submit Booking'}
+        </button>
       </form>
 
-      {message && <p role="status">{message}</p>}
+      <section>
+        <h2>My Space Bookings</h2>
+
+        {bookings.length === 0 ? (
+          <p>You have not made any bookings yet.</p>
+        ) : (
+          bookings.map(booking => (
+            <article key={booking.id} className="stat-card">
+              <h3>{booking.space?.name}</h3>
+              <p>Date: {new Date(booking.date).toLocaleDateString()}</p>
+              <p>
+                Time: {booking.startTime} – {booking.endTime}
+              </p>
+              <p>Status: {booking.status}</p>
+            </article>
+          ))
+        )}
+      </section>
     </main>
   )
 }
